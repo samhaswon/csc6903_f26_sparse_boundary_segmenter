@@ -7211,3 +7211,10 @@ The published project site initially served the repository README from its
 branch. Switched Pages to GitHub Actions and ran the demo deployment so the
 project URL serves the browser demo. Added the project URL to the repository
 README and corrected it in the demo documentation.
+
+### Browser demo styling
+
+Bundled the main site's stylesheet and favicon in the demo and reused
+its navigation, typography, light and dark palettes, and button styles.
+Kept the preview layout responsive and used links back to the main site
+from the project Pages subpath.

@@ -1,37 +1,147 @@
-:root {
-  color-scheme: dark;
-  font: 16px system-ui, sans-serif;
-  background: #11141b;
-  color: #f1f3fa;
+[hidden] {
+  display: none !important;
 }
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body { margin: 0; }
-main { width: min(72rem, 100% - 2rem); margin: 0 auto; padding: 3rem 0; }
-h1 { margin: 0; font-weight: 650; font-size: clamp(2rem, 5vw, 3.45rem); letter-spacing: -.045em; }
-header p { color: #b5bfd4; margin: .6rem 0 1.8rem; }
-.toolbar { display: flex; flex-wrap: wrap; gap: .65rem; margin-bottom: 1.25rem; }
-button, .file-button {
-  position: relative; display: inline-flex; align-items: center; min-height: 2.8rem;
-  padding: .55rem .95rem; border-radius: .5rem; border: 1px solid #434c64;
-  background: #242b3a; color: inherit; font: inherit; cursor: pointer;
+
+.demo {
+  max-width: 900px;
+  margin: 2.5rem auto 6rem;
+  padding: 0 1.5rem;
 }
-.file-button input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
-button:hover, .file-button:hover { background: #364159; }
-.file-button:focus-within, button:focus-visible, a:focus-visible { outline: 2px solid #aebaff; outline-offset: 3px; }
-button.primary { background: #aab7ff; color: #14192b; border-color: transparent; font-weight: 650; }
-button.primary:hover { background: #c5cdff; }
-button:disabled { opacity: .55; cursor: wait; }
-.views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-figure { margin: 0; background: #1b202b; border: 1px solid #343d52; border-radius: .7rem; overflow: hidden; }
-figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; padding: .85rem 1rem; font-weight: 600; }
-figcaption span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b5bfd4; font-size: .875rem; font-weight: 400; }
-a { color: #b9c4ff; font-size: .875rem; white-space: nowrap; }
-.image-area { aspect-ratio: 4 / 3; display: grid; place-items: center; background: #0c0e13; }
-.image-area img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-.image-area p, #status { color: #b5bfd4; }
-#status { min-height: 1.5rem; margin-top: 1rem; }
-@media (max-width: 40rem) {
-  main { padding-top: 1.5rem; }
-  .views { grid-template-columns: minmax(0, 1fr); }
+
+.demo h1 {
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.demo header p,
+#status {
+  color: var(--muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin: 1.5rem 0;
+}
+
+.toolbar .btn {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.5;
+}
+
+.file-button {
+  position: relative;
+}
+
+.file-button input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.file-button:focus-within,
+.toolbar button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.toolbar .primary {
+  color: var(--bg-elev);
+  background: var(--accent-strong);
+}
+
+.toolbar .primary:hover:not(:disabled) {
+  background: var(--text);
+}
+
+.toolbar button:disabled,
+.file-button:has(input:disabled) {
+  opacity: .55;
+  cursor: default;
+  transform: none;
+}
+
+.views {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.views figure {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow);
+}
+
+.views figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .8rem;
+  padding: .85rem 1rem;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+
+#filename {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+#download {
+  white-space: nowrap;
+  color: var(--accent-strong);
+}
+
+.image-area {
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+}
+
+.image-area img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.image-area p {
+  margin: 0;
+  padding: 1rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+#status {
+  min-height: 1.5rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 720px) {
+  .navbar .container-fluid {
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  .demo {
+    margin-top: 1.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .views {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

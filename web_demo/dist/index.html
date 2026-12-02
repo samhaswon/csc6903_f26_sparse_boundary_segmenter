@@ -5,21 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Run the mixed-precision foreground segmentation model locally.">
   <title>SparseBoundarySegmenter</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
-  <main>
+  <nav class="navbar navbar-inverse" aria-label="Site navigation">
+    <div class="container-fluid">
+      <div class="navbar-header">
+        <a class="navbar-brand" href="https://samhaswon.github.io/">Samuel Howard</a>
+      </div>
+      <div class="navbar-collapse">
+        <ul class="nav navbar-nav">
+          <li><a href="https://samhaswon.github.io/resume.html">Resume</a></li>
+          <li><a href="https://samhaswon.github.io/projects.html">Projects</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <main class="demo">
     <header>
       <h1>SparseBoundarySegmenter</h1>
       <p>Segment an image in your browser with SparseBoundarySegmenter (DIS)</p>
     </header>
     <section class="toolbar" aria-label="Image controls">
-      <label class="file-button">Choose image <input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label>
-      <button type="button" id="sample">Use sample</button>
-      <button type="button" class="primary" id="run" disabled>Generate mask</button>
-      <button type="button" id="cancel" hidden>Cancel</button>
+      <label class="btn btn-default file-button">Choose image <input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <button type="button" class="btn btn-default" id="sample">Use sample</button>
+      <button type="button" class="btn primary" id="run" disabled>Generate mask</button>
+      <button type="button" class="btn btn-default" id="cancel" hidden>Cancel</button>
     </section>
     <section class="views" aria-label="Segmentation preview">
       <figure>
