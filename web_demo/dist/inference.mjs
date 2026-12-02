@@ -5,6 +5,7 @@ const mean = [0.485, 0.456, 0.406];
 const std = [0.229, 0.224, 0.225];
 let session;
 let backend;
+let fallbackReason;
 
 ort.env.wasm.wasmPaths = new URL("./vendor/", import.meta.url).href;
 ort.env.wasm.numThreads = self.crossOriginIsolated
@@ -25,24 +26,32 @@ async function createSession() {
   const bytes = magic[0] === 31 && magic[1] === 139
     ? await new Response(packed.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()
     : await packed.arrayBuffer();
-  if (!navigator.gpu) return openSession(bytes, "wasm");
+  if (!navigator.gpu) return openCpuSession(bytes, "WebGPU is unavailable in this browser worker");
   let adapter;
   try {
     adapter = await navigator.gpu.requestAdapter();
-  } catch {
-    return openSession(bytes, "wasm");
+  } catch (error) {
+    return openCpuSession(bytes, "WebGPU adapter request failed", error);
   }
-  if (!adapter?.features.has("shader-f16")) return openSession(bytes, "wasm");
+  if (!adapter) return openCpuSession(bytes, "the browser returned no WebGPU adapter");
+  if (!adapter.features.has("shader-f16")) {
+    return openCpuSession(bytes, "the WebGPU adapter lacks shader-f16 support");
+  }
   try {
     await openSession(bytes, "webgpu");
   } catch (error) {
-    console.warn("WebGPU initialization failed. Trying WASM.", error);
-    await openSession(bytes, "wasm");
+    await openCpuSession(bytes, "ONNX Runtime could not initialize WebGPU", error);
   }
 }
 
+function openCpuSession(bytes, reason, error) {
+  fallbackReason = reason;
+  if (error) console.warn(`Using WASM CPU mode: ${reason}.`, error);
+  return openSession(bytes, "wasm");
+}
+
 async function openSession(bytes, provider) {
-  status(provider === "webgpu" ? "Initializing WebGPU…" : "Initializing WASM CPU mode…");
+  status(provider === "webgpu" ? "Initializing WebGPU…" : `Initializing WASM CPU mode (${fallbackReason})…`);
   const options = {
     executionProviders: provider === "webgpu" ? ["webgpu", "wasm"] : ["wasm"],
   };
@@ -116,13 +125,13 @@ self.onmessage = async ({ data: image }) => {
   try {
     const { input, width, height } = await prepare(image);
     if (!session) await createSession();
-    status(backend === "WASM CPU" ? "Generating mask on CPU. This can take several minutes…" : "Generating mask…");
+    status(fallbackReason ? `Generating mask on CPU (${fallbackReason}). This can take several minutes…` : "Generating mask…");
     const start = performance.now();
     const output = await session.run({ image: new ort.Tensor("float32", input, [1, 3, side, side]) });
     const elapsed = Math.round(performance.now() - start);
     try {
       const blob = await maskImage(output.logits.data, width, height);
-      self.postMessage({ blob, elapsed, backend });
+      self.postMessage({ blob, elapsed, backend, fallbackReason });
     } finally {
       output.logits.dispose();
     }

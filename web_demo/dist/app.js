@@ -85,7 +85,8 @@ function inferenceWorker() {
     placeholder.hidden = true;
     download.href = maskUrl;
     download.hidden = false;
-    status.textContent = `Mask ready · ${data.elapsed} ms inference · ${data.backend}`;
+    const backend = data.fallbackReason ? `${data.backend} (${data.fallbackReason})` : data.backend;
+    status.textContent = `Mask ready · ${data.elapsed} ms inference · ${backend}`;
     cancel.hidden = true;
     busy(false);
   });

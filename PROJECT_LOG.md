@@ -7221,3 +7221,7 @@ from the project Pages subpath.
 
 Removed the navbar from the browser demo while retaining the main site's
 stylesheet and favicon.
+
+The browser demo now reports why it fell back to WASM CPU mode, including
+missing worker WebGPU support, adapter selection failures, missing FP16
+shader support, and ONNX Runtime WebGPU initialization failures.
