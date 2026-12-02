@@ -24,10 +24,8 @@ browser and graphics driver and was unavailable in the test browser.
 
 ## GitHub Pages
 
-Publish this repository as a project site under the `samhaswon` account. If
-the repository is named `sparse_boundary_segmenter`, the default public URL
-will be `https://samhaswon.github.io/sparse_boundary_segmenter/`. Your main
-site can link directly to that URL. [GitHub Pages project URLs](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+The demo is the landing page of the [GitHub Pages project site](https://samhaswon.github.io/csc6903_f26_sparse_boundary_segmenter/).
+The main `samhaswon.github.io` site can link directly to that URL.
 
 Commit `web_demo/dist/` and `.github/workflows/web-demo-pages.yml`, then
 push them to the repository intended to host the demo. In **Settings → Pages**

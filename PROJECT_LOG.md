@@ -7204,3 +7204,10 @@ pixels with the INT8 decoder. The browser test recorded no upload requests.
 Documented the demo's project-site URL under samhaswon.github.io and
 verified the bundled model checksum used by the manual Pages workflow.
 The local project has no GitHub remote configured.
+
+### GitHub Pages demo landing page
+
+The published project site initially served the repository README from its
+branch. Switched Pages to GitHub Actions and ran the demo deployment so the
+project URL serves the browser demo. Added the project URL to the repository
+README and corrected it in the demo documentation.

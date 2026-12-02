@@ -1,5 +1,7 @@
 # Sparse Boundary Segmenter, first prototype
 
+[Open the browser demo](https://samhaswon.github.io/csc6903_f26_sparse_boundary_segmenter/).
+
 This prototype targets binary segmentation at a fixed base resolution (1024 by default).
 It intentionally avoids deformable convolution and custom sparse kernels.
 
