@@ -130,11 +130,6 @@
 }
 
 @media (max-width: 720px) {
-  .navbar .container-fluid {
-    flex-wrap: wrap;
-    gap: .5rem;
-  }
-
   .demo {
     margin-top: 1.75rem;
   }

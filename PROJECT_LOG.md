@@ -7218,3 +7218,6 @@ Bundled the main site's stylesheet and favicon in the demo and reused
 its navigation, typography, light and dark palettes, and button styles.
 Kept the preview layout responsive and used links back to the main site
 from the project Pages subpath.
+
+Removed the navbar from the browser demo while retaining the main site's
+stylesheet and favicon.
