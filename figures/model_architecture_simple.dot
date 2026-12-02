@@ -1,0 +1,100 @@
+digraph SparseBoundarySegmenterOverview {
+  graph [
+    rankdir=LR,
+    bgcolor="white",
+    pad=0.22,
+    nodesep=0.42,
+    ranksep=0.72,
+    splines=spline,
+    fontname="Helvetica",
+    fontsize=15,
+    labelloc="t",
+    label="Sparse Boundary Segmenter (current defaults)\n1024×1024 input; 32×32 tiles; configurable tile budget and added branches\nTraining: 128 primary + 128 auxiliary tiles, with separate auxiliary supervision"
+  ];
+
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="Helvetica",
+    fontsize=11,
+    color="#334155",
+    penwidth=1.25,
+    margin="0.18,0.12"
+  ];
+
+  edge [
+    color="#526777",
+    fontname="Helvetica",
+    fontsize=9,
+    fontcolor="#475569",
+    penwidth=1.25,
+    arrowsize=0.72
+  ];
+
+  image [
+    label=<<B>Input image</B><BR/><FONT POINT-SIZE="9">high resolution</FONT>>,
+    fillcolor="#FFFFFF"
+  ];
+
+  encoder [
+    label=<<B>SwinV2-T<BR/>hierarchical encoder</B><BR/><FONT POINT-SIZE="9">1/4, 1/8, 1/16, 1/32 features<BR/>EfficientViT-B2 selectable</FONT>>,
+    fillcolor="#DCECF7",
+    color="#4F83A6"
+  ];
+
+  decoder [
+    label=<<B>Gated coarse<BR/>mask decoder</B><BR/><FONT POINT-SIZE="9">full attention at 1/32<BR/>P128 mixer + gated logit cascade</FONT>>,
+    fillcolor="#DDF2E7",
+    color="#4C8B69"
+  ];
+
+  coarse [
+    label=<<B>Coarse mask</B><BR/><FONT POINT-SIZE="9">dense, lower resolution</FONT>>,
+    fillcolor="#E9F6EF",
+    color="#4C8B69"
+  ];
+
+  router [
+    label=<<B>Sparse boundary router</B><BR/><FONT POINT-SIZE="9">learned score + uncertainty<BR/>default: 192 of 1024 tiles</FONT>>,
+    fillcolor="#FBE7AE",
+    color="#B7791F"
+  ];
+
+  detail [
+    label=<<B>Native-resolution<BR/>detail features</B><BR/><FONT POINT-SIZE="9">original stem + residual RGB enhancement</FONT>>,
+    fillcolor="#EEE0F2",
+    color="#89569A"
+  ];
+
+  refiner [
+    label=<<B>Selected-tile refiner</B><BR/><FONT POINT-SIZE="9">halo patches + pooled attention<BR/>local boundary corrections</FONT>>,
+    fillcolor="#E4CBE9",
+    color="#89569A"
+  ];
+
+  output [
+    label=<<B>Final segmentation</B><BR/><FONT POINT-SIZE="9">coarse mask + sparse corrections</FONT>>,
+    fillcolor="#F8D8D3",
+    color="#A84D44",
+    penwidth=1.6
+  ];
+
+  image -> encoder -> decoder -> coarse;
+  decoder -> router [label="boundary cues"];
+  coarse -> router [label="uncertainty"];
+
+  image -> detail [color="#89569A"];
+  detail -> refiner [color="#89569A"];
+  router -> refiner [label="selected tiles", color="#B7791F", penwidth=1.5];
+  decoder -> refiner [label="semantic features", color="#89569A"];
+  coarse -> refiner [label="coarse logits", color="#89569A"];
+  encoder -> refiner [label="tile-aligned context", color="#89569A"];
+
+  coarse -> output [label="upsample"];
+  refiner -> output [label="add corrections", color="#89569A", penwidth=1.5];
+
+
+  { rank=same; encoder; detail; }
+  { rank=same; decoder; router; }
+  { rank=same; coarse; refiner; }
+}

@@ -1,0 +1,125 @@
+digraph SparseBoundarySegmenter {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    pad=0.18,
+    nodesep=0.34,
+    ranksep=0.60,
+    splines=polyline,
+    compound=true,
+    newrank=true,
+    fontname="Helvetica",
+    fontsize=11,
+    labelloc="t",
+    label="Sparse Boundary Segmenter (default ModelConfig, 1024 × 1024)"
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    color="#34495E",
+    fillcolor="#F8FAFC",
+    fontname="Helvetica",
+    fontsize=9.5,
+    margin="0.12,0.08",
+    penwidth=1.1
+  ];
+  edge [
+    color="#526777",
+    fontcolor="#34495E",
+    fontname="Helvetica",
+    fontsize=8.5,
+    arrowsize=0.68,
+    penwidth=1.1
+  ];
+
+  image [label=<<B>Input image</B><BR/><FONT POINT-SIZE="9">3 × 1024 × 1024</FONT>>, fillcolor="#FFFFFF"];
+
+  subgraph cluster_dense {
+    label="Dense semantic pathway";
+    color="#8FB8D8";
+    fillcolor="#F2F8FC";
+    style="rounded,filled";
+    penwidth=1.4;
+
+    stem [label=<<B>Patch stem</B><BR/><FONT POINT-SIZE="8">4×4 conv, stride 4 + LN</FONT><BR/><FONT POINT-SIZE="9">96 × 256 × 256</FONT>>, fillcolor="#DCECF7"];
+    e1 [label=<<B>Encoder stage 1</B><BR/><FONT POINT-SIZE="8">SwinV2-T: 2 blocks · 3 heads · 8×8 windows</FONT><BR/><FONT POINT-SIZE="9">96 × 256 × 256</FONT>>, fillcolor="#DCECF7"];
+    e2 [label=<<B>Encoder stage 2</B><BR/><FONT POINT-SIZE="8">patch merge ↓2 · 2 blocks · 6 heads · 8×8 windows</FONT><BR/><FONT POINT-SIZE="9">192 × 128 × 128</FONT>>, fillcolor="#DCECF7"];
+    e3 [label=<<B>Encoder stage 3</B><BR/><FONT POINT-SIZE="8">patch merge ↓2 · 6 blocks · 12 heads · 8×8 windows</FONT><BR/><FONT POINT-SIZE="9">384 × 64 × 64</FONT>>, fillcolor="#DCECF7"];
+    e4 [label=<<B>Encoder stage 4 / bottleneck</B><BR/><FONT POINT-SIZE="8">patch merge ↓2 · 2 blocks · 24 heads · 8×8 windows</FONT><BR/><FONT POINT-SIZE="9">768 × 32 × 32</FONT>>, fillcolor="#C8E0F0"];
+
+    d0 [label=<<B>Decoder seed + mask head</B><BR/><FONT POINT-SIZE="8">1×1 projection + GELU → 112 channels<BR/>1 full-attention block · 4 heads · 4× MLP</FONT><BR/><FONT POINT-SIZE="9">coarse side logit @ 32²</FONT>>, fillcolor="#DFF3EA"];
+    d1 [label=<<B>Gated fusion @ 64²</B><BR/><FONT POINT-SIZE="8">upsample + gated lateral + 2 refinement blocks (GELU)</FONT><BR/><FONT POINT-SIZE="9">gate × inherited logit + residual correction</FONT>>, fillcolor="#DFF3EA"];
+    d2 [label=<<B>Gated fusion @ 128²</B><BR/><FONT POINT-SIZE="8">upsample + gated lateral + 3 refinement blocks (ReLU)<BR/>P128 residual mixer before gate / delta head</FONT><BR/><FONT POINT-SIZE="9">gate × inherited logit + residual correction</FONT>>, fillcolor="#DFF3EA"];
+    d3 [label=<<B>Gated fusion @ 256²</B><BR/><FONT POINT-SIZE="8">upsample + gated lateral + 5 refinement blocks (ReLU)</FONT><BR/><FONT POINT-SIZE="9">112 × 256 × 256 + coarse logit</FONT>>, fillcolor="#CDEBD9"];
+
+    { rank=same; stem; e1; e2; e3; e4; }
+    { rank=same; d0; d1; d2; d3; }
+
+    e1 -> e2 -> e3 -> e4 [label="2×2 patch\nmerging"];
+    e4 -> d0;
+    d0 -> d1 -> d2 -> d3 [label="bilinear ↑2"];
+    e3 -> d1 [label="lateral", color="#4C9A73"];
+    e2 -> d2 [label="lateral", color="#4C9A73"];
+    e1 -> d3 [label="lateral", color="#4C9A73"];
+  }
+
+  subgraph cluster_routing {
+    label="Sparse routing (32 × 32 tile grid)";
+    color="#E1B86B";
+    fillcolor="#FFF9EB";
+    style="rounded,filled";
+    penwidth=1.4;
+
+    router [label=<<B>Learned boundary router</B><BR/><FONT POINT-SIZE="8">separable residual block + 1×1 conv<BR/>8×8 average pooling</FONT>>, fillcolor="#FBE9BD"];
+    uncertainty [label=<<B>Coarse uncertainty</B><BR/><FONT POINT-SIZE="8">− average-pool(|coarse logits|)<BR/>over each output tile</FONT>>, fillcolor="#FBE9BD"];
+    select [label=<<B>Top-k tile selection</B><BR/><FONT POINT-SIZE="8">uncertainty + router score<BR/>+ optional forced-mask priority</FONT><BR/><FONT POINT-SIZE="9">default K = 192 / 1024 tiles (18.75%)<BR/>primary_tiles overrides K</FONT>>, fillcolor="#F6D98F"];
+
+    { rank=same; router; uncertainty; select; }
+
+    router -> select;
+    uncertainty -> select;
+  }
+
+  subgraph cluster_sparse {
+    label="Native-resolution sparse refinement";
+    color="#C59BCB";
+    fillcolor="#FCF6FD";
+    style="rounded,filled";
+    penwidth=1.4;
+
+    detail [label=<<B>Native detail stem</B><BR/><FONT POINT-SIZE="8">original: 3×3 conv + depthwise 3×3 + 1×1 conv<BR/>+ RGB enhancement: 1×1 → 32 channels (SiLU)<BR/>residual depthwise 3×3 and 5×5 blocks → 1×1 → 24</FONT><BR/><FONT POINT-SIZE="9">24 × 1024 × 1024</FONT>>, fillcolor="#ECDDF0"];
+    gather [label=<<B>Gather selected patches + halo</B><BR/><FONT POINT-SIZE="8">detail (24) · coarse mask (1)<BR/>decoder semantics (48) · tile-aligned context (32)</FONT><BR/><FONT POINT-SIZE="9">105 × 40 × 40 per tile</FONT>>, fillcolor="#ECDDF0"];
+    refine [label=<<B>Tile refiner</B><BR/><FONT POINT-SIZE="8">1×1 → 96 channels<BR/>6 dilated separable residual blocks (ReLU) [1,1,2,2,3,1]<BR/>4× pooled attention (10×10, 3 heads) after block 3<BR/>1×1 correction head</FONT>>, fillcolor="#DFC3E5"];
+    scatter [label=<<B>Crop halo + scatter corrections</B><BR/><FONT POINT-SIZE="8">40² → 32² correction tiles<BR/>fold into full-resolution canvas</FONT>>, fillcolor="#ECDDF0"];
+
+    { rank=same; detail; gather; refine; scatter; }
+
+    detail -> gather [weight=100];
+    gather -> refine [weight=100];
+    refine -> scatter [weight=100];
+  }
+
+  base [label=<<B>Dense base logits</B><BR/><FONT POINT-SIZE="8">bilinear upsample 256² → 1024²</FONT>>, fillcolor="#DFF3EA"];
+  output [label=<<B>Final segmentation logits</B><BR/><FONT POINT-SIZE="8">dense base + sparse corrections</FONT><BR/><FONT POINT-SIZE="9">1 × 1024 × 1024</FONT>>, fillcolor="#F7D6D2", color="#A94B43", penwidth=1.5];
+
+  image -> stem;
+  stem -> e1;
+  image -> detail [color="#8F5A99"];
+  d3 -> base;
+  d3 -> router;
+  d3 -> uncertainty [label="coarse logits"];
+  d3 -> gather [label="1×1 → 48; gather + upsample", color="#8F5A99"];
+  e4 -> gather [label="1×1 → 32; gather tile token", color="#8F5A99"];
+  d3 -> gather [label="coarse logits; gather + upsample", color="#8F5A99"];
+  select -> gather [label="tile indices", color="#B98219", penwidth=1.4];
+  base -> output [label="+"];
+  scatter -> output [label="sparse correction", color="#8F5A99", penwidth=1.4];
+
+  note [
+    shape=plain,
+    style="",
+    label=<<FONT POINT-SIZE="8" COLOR="#5B6570">SwinV2-T: alternating regular / shifted windows. Alternative: EfficientViT-B2 + 1×1 adapters to the same pyramid widths.<BR/>Decoder bottleneck: pre-LN full attention + 4× GELU MLP, learned residual scales initialized to 1e-4.<BR/>P128 mixer: LN → depthwise 3×3 → 1×1 → GELU → zero-initialized 1×1 + residual (112 channels).<BR/>Decoder refinement: LN → 2× expansion → depthwise 7×7 → activation → 1×1 → activation → depthwise 7×7 + unscaled residual.<BR/>Side logits: 32², 64², 128², 256². Training defaults: 128 primary + 128 auxiliary tiles; auxiliary corrections supervise the shared refiner separately.<BR/>Bottleneck attention, P128 mixing, and native-detail enhancement are configurable; legacy checkpoints can omit them.</FONT>>
+  ];
+  { rank=sink; note; }
+  output -> note [style=invis];
+}

@@ -1,0 +1,6 @@
+[submodule "DIS"]
+	path = DIS
+	url = git@github.com:samhaswon/DIS.git
+[submodule "efficientvit"]
+	path = efficientvit
+	url = git@github.com:samhaswon/efficientvit.git

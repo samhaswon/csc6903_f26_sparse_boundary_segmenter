@@ -1,0 +1,19 @@
+- main [ref=e2]:
+  - generic [ref=e3]:
+    - heading "Foreground Mask" [level=1] [ref=e4]
+    - paragraph [ref=e5]: Segment an image with the FP16 SwinV2 encoder and INT8 QDQ decoder.
+  - region "Image controls" [ref=e6]:
+    - generic [ref=e7] [cursor=pointer]:
+      - text: Choose image
+      - button "Choose image" [ref=e8]
+    - button "Use sample" [ref=e9] [cursor=pointer]
+    - button "Generate mask" [ref=e10] [cursor=pointer]
+  - region "Segmentation preview" [ref=e11]:
+    - figure "Input Sample image" [ref=e12]:
+      - generic [ref=e13]:
+        - text: Input
+        - generic [ref=e14]: Sample image
+      - img "Input image" [ref=e16]
+    - figure "Mask" [ref=e17]:
+      - paragraph [ref=e20]: Your mask will appear here.
+  - status [ref=e21]
